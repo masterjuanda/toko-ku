@@ -9,18 +9,29 @@ class ProdukView extends GetView<ProdukController> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2,
+      length: 4,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Produk'),
           bottom: const TabBar(
-            tabs: [Tab(text: 'Daftar'), Tab(text: 'Form')],
-            labelColor: Colors.white, // warna teks tab aktif
-            unselectedLabelColor: Colors.white70, // warna teks tab tidak aktif
+            isScrollable: true,
+            tabs: [
+              Tab(text: 'Daftar'),
+              Tab(text: 'Cari'),
+              Tab(text: 'Laporan'),
+              Tab(text: 'Form'),
+            ],
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.white,
           ),
         ),
-        body: TabBarView(children: [_listTab(), _formTab()]),
+        body: TabBarView(children: [
+          _listTab(),
+          _searchTab(),
+          _laporanTab(),
+          _formTab(),
+        ]),
       ),
     );
   }
@@ -61,7 +72,7 @@ class ProdukView extends GetView<ProdukController> {
                       child: const Text('Edit'),
                       onTap: () {
                         controller.setFormForEdit(p);
-                        DefaultTabController.of(ctx).animateTo(1);
+                        DefaultTabController.of(ctx).animateTo(3);
                       },
                     ),
                     PopupMenuItem(
@@ -75,6 +86,125 @@ class ProdukView extends GetView<ProdukController> {
           },
         );
       });
+
+  Widget _searchTab() => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            TextField(
+              controller: controller.searchCtrl,
+              decoration: InputDecoration(
+                labelText: 'Cari Produk',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {
+                    controller.searchCtrl.clear();
+                    controller.fetchProduk();
+                  },
+                ),
+              ),
+              onChanged: (value) {
+                controller.searchProduk(value);
+              },
+            ),
+            const SizedBox(height: 16),
+            const Text('Filter Kategori:'),
+            Obx(() => SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: controller.kategoriList.map((k) {
+                      return Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: ElevatedButton(
+                          onPressed: () => controller.filterByKategori(k.id!),
+                          child: Text(k.nama),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                )),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: controller.fetchProduk,
+              child: const Text('Reset Filter'),
+            ),
+            const SizedBox(height: 16),
+            Expanded(child: _listTab()),
+          ],
+        ),
+      );
+
+  Widget _laporanTab() => Obx(() {
+        if (controller.laporan.value == null) {
+          return Center(
+            child: ElevatedButton(
+              onPressed: controller.getLaporanRingkasan,
+              child: const Text('Load Laporan'),
+            ),
+          );
+        }
+
+        final lap = controller.laporan.value!;
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'RINGKASAN INVENTORI',
+                        style: TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 12),
+                      _lapItem('Total Produk', '${lap.totalProduk} item'),
+                      _lapItem('Total Stok', '${lap.totalStok} unit'),
+                      _lapItem('Nilai Inventori',
+                          'Rp ${NumberFormat("#,##0", "id_ID").format(lap.nilaiInventori)}'),
+                      _lapItem('Harga Rata-rata',
+                          'Rp ${NumberFormat("#,##0", "id_ID").format(lap.hargaRataRata)}'),
+                      _lapItem('Harga Terendah',
+                          'Rp ${NumberFormat("#,##0", "id_ID").format(lap.hargaTerendah)}'),
+                      _lapItem('Harga Tertinggi',
+                          'Rp ${NumberFormat("#,##0", "id_ID").format(lap.hargaTertinggi)}'),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Builder(
+                builder: (innerContext) => ElevatedButton(
+                  onPressed: () async {
+                    await controller.getLaporanStokRendah();
+                    if (innerContext.mounted) {
+                      DefaultTabController.of(innerContext).animateTo(0);
+                    }
+                  },
+                  child: const Text('Lihat Produk Stok Rendah'),
+                ),
+              ),
+            ],
+          ),
+        );
+      });
+
+  Widget _lapItem(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label),
+            Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
+      );
 
   Widget _formTab() => Obx(() => SingleChildScrollView(
         padding: const EdgeInsets.all(16),

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:toko_ku/data/models/produk_model.dart';
 import 'package:toko_ku/data/models/kategori_model.dart';
+import 'package:toko_ku/data/models/laporan_model.dart';
 
 class ProdukController extends GetxController {
   final String apiUrl = 'http://localhost/toko_api';
@@ -19,6 +20,8 @@ class ProdukController extends GetxController {
 
   var selectedProduk = Rxn<ProdukModel>();
   var selectedKategori = Rxn<KategoriModel>();
+  var laporan = Rxn<LaporanModel>();
+  var searchCtrl = TextEditingController();
 
   @override
   void onInit() {
@@ -139,6 +142,98 @@ class ProdukController extends GetxController {
     }
   }
 
+  Future<void> searchProduk(String keyword) async {
+    if (keyword.isEmpty) {
+      fetchProduk();
+      return;
+    }
+
+    isLoading.value = true;
+    try {
+      final response = await http.get(
+        Uri.parse('$apiUrl/produk.php?search=${Uri.encodeComponent(keyword)}'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success']) {
+          List<dynamic> list = data['data'];
+          produkList.value = list.map((e) => ProdukModel.fromJson(e)).toList();
+        }
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Gagal search: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> filterByKategori(int idKat) async {
+    isLoading.value = true;
+    try {
+      final response = await http.get(
+        Uri.parse('$apiUrl/produk.php?filter_kategori=$idKat'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success']) {
+          List<dynamic> list = data['data'];
+          produkList.value = list.map((e) => ProdukModel.fromJson(e)).toList();
+        }
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Gagal filter: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> getLaporanRingkasan() async {
+    try {
+      final response = await http.get(
+        Uri.parse('$apiUrl/laporan.php?ringkasan=1'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success']) {
+          laporan.value = LaporanModel.fromJson(data['data']);
+        }
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Gagal load laporan: $e');
+    }
+  }
+
+  Future<void> getLaporanStokRendah() async {
+    isLoading.value = true;
+    try {
+      final response = await http.get(
+        Uri.parse('$apiUrl/laporan.php?stok_rendah=1'),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['success']) {
+          List<dynamic> list = data['data'];
+          produkList.value = list.map((e) => ProdukModel.fromJson(e)).toList();
+
+          if (produkList.isEmpty) {
+            Get.snackbar('Info', 'Tidak ada produk dengan stok rendah');
+          } else {
+            Get.snackbar('Peringatan Stok',
+                '${produkList.length} produk memiliki stok rendah (< 5)');
+          }
+        }
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Gagal load: $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   void clearForm() {
     namaCtrl.clear();
     hargaCtrl.clear();
@@ -164,6 +259,7 @@ class ProdukController extends GetxController {
     hargaCtrl.dispose();
     stokCtrl.dispose();
     deskripsiCtrl.dispose();
+    searchCtrl.dispose();
     super.onClose();
   }
 }

@@ -15,8 +15,8 @@ class KategoriView extends GetView<KategoriController> {
           title: const Text('Kategori'),
           bottom: const TabBar(
             tabs: [Tab(text: 'Daftar'), Tab(text: 'Form')],
-            labelColor: Colors.white, // warna teks tab aktif
-            unselectedLabelColor: Colors.white70, // warna teks tab tidak aktif
+            labelColor: Colors.white, 
+            unselectedLabelColor: Colors.white70, 
             indicatorColor: Colors.white,
           ),
         ),

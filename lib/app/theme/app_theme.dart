@@ -6,11 +6,12 @@ class AppTheme {
   static const Color bgColor = Color(0xFFFAFAFA);
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
-    primaryColor: primaryColor,
+    primaryColor: primaryColor, 
     scaffoldBackgroundColor: bgColor,
     appBarTheme: const AppBarTheme(
       backgroundColor: primaryColor,
       elevation: 0,
+      iconTheme: IconThemeData(color: Colors.white),
       titleTextStyle: TextStyle(
         color: Colors.white,
         fontSize: 18,
