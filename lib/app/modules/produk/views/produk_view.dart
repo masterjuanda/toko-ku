@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:toko_ku/app/modules/produk/controllers/produk_controller.dart';
+import 'package:toko_ku/app/routes/app_routes.dart';
 
 class ProdukView extends GetView<ProdukController> {
   const ProdukView({super.key});
@@ -12,6 +13,10 @@ class ProdukView extends GetView<ProdukController> {
       length: 4,
       child: Scaffold(
         appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Get.offNamed(Routes.HOME),
+          ),
           title: const Text('Produk'),
           bottom: const TabBar(
             isScrollable: true,

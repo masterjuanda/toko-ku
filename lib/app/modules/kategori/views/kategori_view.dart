@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:toko_ku/app/modules/kategori/controllers/kategori_controller.dart';
+import 'package:toko_ku/app/routes/app_routes.dart';
 
 class KategoriView extends GetView<KategoriController> {
   const KategoriView({super.key});
@@ -12,11 +13,15 @@ class KategoriView extends GetView<KategoriController> {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => Get.offNamed(Routes.HOME),
+          ),
           title: const Text('Kategori'),
           bottom: const TabBar(
             tabs: [Tab(text: 'Daftar'), Tab(text: 'Form')],
-            labelColor: Colors.white, 
-            unselectedLabelColor: Colors.white70, 
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.white,
           ),
         ),
