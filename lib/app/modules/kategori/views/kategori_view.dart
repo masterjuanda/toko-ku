@@ -45,18 +45,36 @@ class KategoriView extends GetView<KategoriController> {
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text(k.deskripsi),
               trailing: PopupMenuButton(
-                  itemBuilder: (c) => [
-                        PopupMenuItem(
-                          child: const Text('Edit'),
-                          onTap: () {
-                            controller.setFormForEdit(k);
-                            DefaultTabController.of(ctx).animateTo(1);
-                          },
-                        ),
-                        PopupMenuItem(
-                            child: const Text('Hapus'),
-                            onTap: () => controller.deleteKategori(k.id!)),
-                      ]),
+                icon: const Icon(Icons.more_vert, color: Colors.grey),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+                itemBuilder: (c) => [
+                  PopupMenuItem(
+                    onTap: () {
+                      controller.setFormForEdit(k);
+                      DefaultTabController.of(ctx).animateTo(1);
+                    },
+                    child: const Row(
+                      children: [
+                        Icon(Icons.edit_outlined,
+                            size: 18, color: Color(0xFF6366F1)),
+                        SizedBox(width: 10),
+                        Text('Edit'),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    onTap: () => controller.deleteKategori(k.id!),
+                    child: const Row(
+                      children: [
+                        Icon(Icons.delete_outline, size: 18, color: Colors.red),
+                        SizedBox(width: 10),
+                        Text('Hapus', style: TextStyle(color: Colors.red)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             );
           },
         );
@@ -74,18 +92,45 @@ class KategoriView extends GetView<KategoriController> {
                 controller: controller.deskripsiCtrl,
                 decoration: const InputDecoration(labelText: 'Deskripsi')),
             const SizedBox(height: 20),
-            Obx(() => ElevatedButton(
-                  onPressed: controller.selectedKategori.value == null
-                      ? () => controller.addKategori(controller.namaCtrl.text,
-                          controller.deskripsiCtrl.text)
-                      : () => controller.updateKategori(
-                          controller.selectedKategori.value!.id!,
-                          controller.namaCtrl.text,
-                          controller.deskripsiCtrl.text),
-                  child: Text(controller.selectedKategori.value == null
-                      ? 'Tambah'
-                      : 'Update'),
+            Obx(() => SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton(
+                    onPressed: controller.selectedKategori.value == null
+                        ? () => controller.addKategori(controller.namaCtrl.text,
+                            controller.deskripsiCtrl.text)
+                        : () => controller.updateKategori(
+                            controller.selectedKategori.value!.id!,
+                            controller.namaCtrl.text,
+                            controller.deskripsiCtrl.text),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6366F1),
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: Text(
+                      controller.selectedKategori.value == null
+                          ? 'Tambah Kategori'
+                          : 'Update Kategori',
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
+                  ),
                 )),
+            Obx(() => controller.selectedKategori.value != null
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: TextButton(
+                      onPressed: controller.clearForm,
+                      style: TextButton.styleFrom(
+                          foregroundColor: Colors.grey[700]),
+                      child: const Text('Batal Edit',
+                          style: TextStyle(fontWeight: FontWeight.w600)),
+                    ),
+                  )
+                : const SizedBox.shrink()),
           ],
         ),
       );

@@ -5,6 +5,7 @@ class ProdukModel {
   final int harga;
   final int stok;
   final String deskripsi;
+  final String? gambar;
 
   ProdukModel({
     this.id,
@@ -13,6 +14,7 @@ class ProdukModel {
     required this.harga,
     required this.stok,
     required this.deskripsi,
+    this.gambar,
   });
 
   Map<String, dynamic> toJson() {
@@ -23,6 +25,7 @@ class ProdukModel {
       'harga': harga,
       'stok': stok,
       'deskripsi': deskripsi,
+      'gambar' : gambar,
     };
   }
 
@@ -34,6 +37,7 @@ class ProdukModel {
       harga: json['harga'] ?? 0,
       stok: json['stok'] ?? 0,
       deskripsi: json['deskripsi'] ?? '',
+      gambar: json['gambar'],
     );
   }
 }

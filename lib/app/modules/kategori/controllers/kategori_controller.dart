@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:toko_ku/data/models/kategori_model.dart';
+import 'package:flutter/foundation.dart';
 
 class KategoriController extends GetxController {
-  final String apiUrl = 'http://localhost/toko_api/kategori.php';
+  final String baseUrl = kIsWeb
+      ? 'http://localhost/toko_api/'
+      : 'http://192.168.163.152/toko_api/';
 
   var kategoriList = <KategoriModel>[].obs;
   var isLoading = false.obs;
@@ -22,7 +25,7 @@ class KategoriController extends GetxController {
   Future<void> fetchKategori() async {
     isLoading.value = true;
     try {
-      final response = await http.get(Uri.parse(apiUrl));
+      final response = await http.get(Uri.parse('${baseUrl}kategori.php'));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -47,7 +50,7 @@ class KategoriController extends GetxController {
 
     try {
       final response = await http.post(
-        Uri.parse('$apiUrl?action=create'),
+        Uri.parse('${baseUrl}kategori.php?action=create'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'nama_kategori': nama, 'deskripsi': desk}),
       );
@@ -65,7 +68,7 @@ class KategoriController extends GetxController {
   Future<void> updateKategori(int id, String nama, String desk) async {
     try {
       final response = await http.post(
-        Uri.parse('$apiUrl?action=update'),
+        Uri.parse('${baseUrl}kategori.php?action=update'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode(
             {'id_kategori': id, 'nama_kategori': nama, 'deskripsi': desk}),
@@ -84,7 +87,7 @@ class KategoriController extends GetxController {
   Future<void> deleteKategori(int id) async {
     try {
       final response = await http.post(
-        Uri.parse('$apiUrl?action=delete'),
+        Uri.parse('${baseUrl}kategori.php?action=delete'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'id_kategori': id}),
       );
