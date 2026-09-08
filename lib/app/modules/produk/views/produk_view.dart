@@ -3,179 +3,501 @@ import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:toko_ku/app/modules/produk/controllers/produk_controller.dart';
 import 'package:toko_ku/app/routes/app_routes.dart';
+import 'package:toko_ku/app/modules/produk/views/produk_detail_view.dart';
 
 class ProdukView extends GetView<ProdukController> {
   const ProdukView({super.key});
 
   @override
+@override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 4,
-      child: Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            onPressed: () => Get.offNamed(Routes.HOME),
-          ),
-          title: const Text('Produk'),
-          bottom: const TabBar(
-            isScrollable: true,
-            tabs: [
-              Tab(text: 'Daftar'),
-              Tab(text: 'Cari'),
-              Tab(text: 'Laporan'),
-              Tab(text: 'Form'),
-            ],
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.white70,
-            indicatorColor: Colors.white,
-          ),
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Get.offNamed(Routes.HOME),
         ),
-        body: TabBarView(children: [
+        title: const Text('Produk'),
+        bottom: TabBar(
+          controller: controller.tabController,
+          isScrollable: true,
+          tabs: const [
+            Tab(text: 'Daftar'),
+            Tab(text: 'Cari'),
+            Tab(text: 'Laporan'),
+            Tab(text: 'Form'),
+          ],
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
+          indicatorColor: Colors.white,
+        ),
+      ),
+      body: TabBarView(
+        controller: controller.tabController,
+        children: [
           _listTab(),
           _searchTab(),
           _laporanTab(),
           _formTab(),
-        ]),
+        ],
       ),
     );
   }
 
   Widget _listTab() => Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: CircularProgressIndicator(
+              color: Color(0xFF6366F1),
+            ),
+          );
         }
+
         if (controller.produkList.isEmpty) {
-          return const Center(child: Text('Belum ada produk'));
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 90,
+                  height: 90,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF6366F1).withOpacity(0.08),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.inventory_2_outlined,
+                    size: 42,
+                    color: Color(0xFF6366F1),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                const Text(
+                  'Belum ada produk',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1F2937),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Produk yang ditambahkan akan muncul di sini',
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey.shade600,
+                  ),
+                ),
+              ],
+            ),
+          );
         }
+
         return ListView.builder(
+          padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
           itemCount: controller.produkList.length,
           itemBuilder: (ctx, i) {
             final p = controller.produkList[i];
+
             final kat = controller.kategoriList
                 .firstWhereOrNull((k) => k.id == p.idKategori);
 
-            return Card(
-              margin: const EdgeInsets.all(8),
-              elevation: 2,
-              shadowColor: Colors.black12,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-              clipBehavior: Clip.antiAlias,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Gambar Produk
-                  Container(
-                    height: 200,
-                    width: double.infinity,
-                    color: Theme.of(ctx).cardColor,
-                    child: p.gambar != null && p.gambar!.isNotEmpty
-                        ? Image.network(
-                            controller.baseUrl + p.gambar!,
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) {
-                              return const Icon(Icons.image_not_supported,
-                                  size: 48, color: Colors.grey);
-                            },
-                          )
-                        : const Icon(Icons.image, size: 48, color: Colors.grey),
-                  ),
+            final stokRendah = p.stok < 5;
 
-                  // Info Produk
-                  Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          p.nama,
-                          style: const TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 16),
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF6366F1).withOpacity(0.1),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                kat?.nama ?? 'N/A',
-                                style: const TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF6366F1),
-                                    fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Icon(Icons.inventory_2_outlined,
-                                size: 14, color: Colors.grey[500]),
-                            const SizedBox(width: 4),
-                            Text('Stok: ${p.stok}',
-                                style: TextStyle(
-                                    fontSize: 12, color: Colors.grey[600])),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Rp ${NumberFormat("#,##0", "id_ID").format(p.harga)}',
-                              style: const TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF6366F1)),
-                            ),
-                            PopupMenuButton(
-                              icon: const Icon(Icons.more_vert,
-                                  color: Colors.grey),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12)),
-                              itemBuilder: (c) => [
-                                PopupMenuItem(
-                                  onTap: () {
-                                    controller.setFormForEdit(p);
-                                    DefaultTabController.of(ctx).animateTo(3);
-                                  },
-                                  child: const Row(
+            return Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.06),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: InkWell(
+                  onTap: () => Get.to(() => ProdukDetailView(
+                        produk: p,
+                        kategoriNama: kat?.nama ?? 'N/A',
+                      )),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // =========================================================
+                      // GAMBAR PRODUK
+                      // =========================================================
+                      Stack(
+                        children: [
+                          Container(
+                            height: 210,
+                            width: double.infinity,
+                            color: const Color(0xFFF8F9FC),
+                            child: p.gambar != null && p.gambar!.isNotEmpty
+                                ? Image.network(
+                                    controller.baseUrl + p.gambar!,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (context, error, stackTrace) {
+                                      return Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.image_not_supported_outlined,
+                                            size: 48,
+                                            color: Colors.grey.shade400,
+                                          ),
+                                          const SizedBox(height: 8),
+                                          Text(
+                                            'Gambar tidak tersedia',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey.shade500,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    },
+                                  )
+                                : Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Icon(Icons.edit_outlined,
-                                          size: 18, color: Color(0xFF6366F1)),
-                                      SizedBox(width: 10),
-                                      Text('Edit'),
+                                      Icon(
+                                        Icons.image_outlined,
+                                        size: 52,
+                                        color: Colors.grey.shade400,
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'Tidak ada gambar',
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade500,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                          ),
+
+                          // Gradient tipis di bagian bawah gambar
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: Container(
+                              height: 55,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Colors.black.withOpacity(0.08),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+
+                          // =====================================================
+                          // BADGE KATEGORI
+                          // =====================================================
+                          Positioned(
+                            top: 12,
+                            left: 12,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF6366F1),
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFF6366F1)
+                                        .withOpacity(0.25),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.category_outlined,
+                                    size: 14,
+                                    color: Colors.white,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    kat?.nama ?? 'N/A',
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          // =====================================================
+                          // STATUS STOK DI ATAS KANAN
+                          // =====================================================
+                          Positioned(
+                            top: 12,
+                            right: 12,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.08),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 7,
+                                    height: 7,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: stokRendah
+                                          ? Colors.red
+                                          : Colors.green,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    stokRendah ? 'Stok rendah' : 'Tersedia',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: stokRendah
+                                          ? Colors.red.shade700
+                                          : Colors.green.shade700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      // =========================================================
+                      // INFORMASI PRODUK
+                      // =========================================================
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 15, 10, 14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Nama produk
+                            Text(
+                              p.nama,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF111827),
+                                height: 1.25,
+                              ),
+                            ),
+
+                            const SizedBox(height: 12),
+
+                            // Harga + Menu
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Harga',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.grey.shade500,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Rp ${NumberFormat("#,##0", "id_ID").format(p.harga)}',
+                                        style: const TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w800,
+                                          color: Color(0xFF6366F1),
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
-                                PopupMenuItem(
-                                  onTap: () => controller.deleteProduk(p.id!),
-                                  child: const Row(
+
+                                // =================================================
+                                // STOK CHIP
+                                // =================================================
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: stokRendah
+                                        ? Colors.red.withOpacity(0.08)
+                                        : Colors.green.withOpacity(0.08),
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                      color: stokRendah
+                                          ? Colors.red.withOpacity(0.12)
+                                          : Colors.green.withOpacity(0.12),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Icon(Icons.delete_outline,
-                                          size: 18, color: Colors.red),
-                                      SizedBox(width: 10),
-                                      Text('Hapus',
-                                          style: TextStyle(color: Colors.red)),
+                                      Icon(
+                                        stokRendah
+                                            ? Icons.warning_amber_rounded
+                                            : Icons.inventory_2_outlined,
+                                        size: 15,
+                                        color: stokRendah
+                                            ? Colors.red.shade600
+                                            : Colors.green.shade600,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        'Stok ${p.stok}',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w700,
+                                          color: stokRendah
+                                              ? Colors.red.shade700
+                                              : Colors.green.shade700,
+                                        ),
+                                      ),
                                     ],
                                   ),
+                                ),
+
+                                const SizedBox(width: 6),
+
+                                // =================================================
+                                // MENU
+                                // =================================================
+                                PopupMenuButton(
+                                  icon: const Icon(
+                                    Icons.more_horiz,
+                                    color: Color(0xFF6B7280),
+                                  ),
+                                  tooltip: 'Menu produk',
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  elevation: 8,
+                                  itemBuilder: (c) => [
+                                    PopupMenuItem(
+                                      onTap: () {
+                                        controller.setFormForEdit(p);
+                                        controller.goToTab(3);
+                                      },
+                                      child: const Row(
+                                        children: [
+                                          Icon(
+                                            Icons.edit_outlined,
+                                            size: 19,
+                                            color: Color(0xFF6366F1),
+                                          ),
+                                          SizedBox(width: 12),
+                                          Text(
+                                            'Edit',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    PopupMenuItem(
+                                      onTap: () => _confirmDeleteProduk(
+                                          ctx, p.id!, p.nama),
+                                      child: const Row(
+                                        children: [
+                                          Icon(
+                                            Icons.delete_outline,
+                                            size: 19,
+                                            color: Colors.red,
+                                          ),
+                                          SizedBox(width: 12),
+                                          Text(
+                                            'Hapus',
+                                            style: TextStyle(
+                                              color: Colors.red,
+                                              fontWeight: FontWeight.w500,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             );
           },
         );
       });
+
+  void _confirmDeleteProduk(BuildContext context, int id, String nama) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('Hapus Produk?'),
+        content: Text(
+            'Produk "$nama" akan dihapus permanen dan tidak bisa dikembalikan.'),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text('Batal'),
+          ),
+          TextButton(
+            onPressed: () {
+              Get.back();
+              controller.deleteProduk(id);
+            },
+            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _searchTab() => Padding(
         padding: const EdgeInsets.all(16),
@@ -385,25 +707,22 @@ class ProdukView extends GetView<ProdukController> {
               const SizedBox(height: 24),
 
               // Tombol Stok Rendah
-              Builder(
-                builder: (innerContext) => SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: () async {
-                      await controller.getLaporanStokRendah();
-                      if (innerContext.mounted) {
-                        DefaultTabController.of(innerContext).animateTo(0);
-                      }
-                    },
-                    icon: const Icon(Icons.warning_amber_rounded),
-                    label: const Text('Lihat Produk Stok Rendah'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFFEF3C7),
-                      foregroundColor: const Color(0xFF92400E),
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12)),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    await controller.getLaporanStokRendah();
+                    controller.goToTab(0);
+                  },
+                  icon: const Icon(Icons.warning_amber_rounded),
+                  label: const Text('Lihat Produk Stok Rendah'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFFEF3C7),
+                    foregroundColor: const Color(0xFF92400E),
+                    elevation: 0,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                 ),

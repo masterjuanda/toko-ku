@@ -7,7 +7,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:toko_ku/data/models/produk_model.dart';
 import 'package:toko_ku/data/models/kategori_model.dart';
 
-class ProdukController extends GetxController {
+class ProdukController extends GetxController
+    with GetSingleTickerProviderStateMixin  {
+  late TabController tabController;
   // 1. URL Configuration (Cross-Platform)
   final String baseUrl = kIsWeb
       ? 'http://localhost/toko_api/'
@@ -44,6 +46,7 @@ class ProdukController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    tabController = TabController(length: 4, vsync: this);
     fetchProduk();
     fetchKategori();
     laporan.value = {};
@@ -51,6 +54,7 @@ class ProdukController extends GetxController {
 
   @override
   void onClose() {
+    tabController.dispose();
     namaCtrl.dispose();
     hargaCtrl.dispose();
     stokCtrl.dispose();
@@ -71,6 +75,10 @@ class ProdukController extends GetxController {
     existingGambarPath.value = null;
     isEdit.value = false;
     editId.value = 0;
+  }
+
+  void goToTab(int index) {
+    tabController.animateTo(index);
   }
 
   // 4. Set Form for Edit
